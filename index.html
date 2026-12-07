@@ -50,9 +50,10 @@ button.solid{background:var(--plum);color:var(--bg)}
 .petals span{position:absolute;top:-30px;width:14px;height:18px;border-radius:70% 0 70% 0;opacity:.55;animation:fall linear infinite}
 @keyframes fall{0%{transform:translate(0,-40px) rotate(0)}100%{transform:translate(60px,620px) rotate(320deg)}}
 .hero .kick{font-size:13px;letter-spacing:.02em;color:var(--mute)}
-.names{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .25em;margin:6px 0 2px;position:relative}
-.names input{font-family:"Brittany Signature",Brittany,"Mrs Saint Delafield",cursive;font-size:clamp(54px,10vw,104px);line-height:1.15;color:var(--plum);text-align:center;border:0;width:auto;field-sizing:content;min-width:2.5ch;max-width:46vw;padding:0 .1em;min-height:0}
-.names input::placeholder{color:var(--tan)}
+.names{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px clamp(18px,3vw,40px);margin:10px 0 6px;position:relative}
+.names .nm{font-family:"Brittany Signature",Brittany,"Mrs Saint Delafield",cursive;font-size:clamp(54px,10vw,104px);line-height:1.45;color:var(--plum);text-align:center;display:inline-block;min-width:2ch;max-width:100%;padding:.2em .4em .35em;overflow:visible;white-space:nowrap;outline:none;border-radius:14px;cursor:text}
+.names .nm:focus{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.names .nm:empty::before{content:attr(data-ph);color:var(--tan)}
 .names .amp{font:italic 400 clamp(36px,6vw,64px) "Playfair Display",Georgia,serif;color:var(--blue)}
 .when{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 22px;margin:8px auto 0;max-width:560px;position:relative}
 .when label{flex:1 1 180px;text-align:left}
@@ -68,7 +69,7 @@ button.solid{background:var(--plum);color:var(--bg)}
   <div class="petals" id="petals" aria-hidden="true"></div>
   <div class="wrap">
     <div class="kick">The wedding of</div>
-    <div class="names"><input id="nA" placeholder="Bride" aria-label="First name"><span class="amp">&amp;</span><input id="nB" placeholder="Groom" aria-label="Second name"></div>
+    <div class="names"><span class="nm" id="nA" contenteditable="true" role="textbox" spellcheck="false" data-ph="Bride" aria-label="First name"></span><span class="amp">&amp;</span><span class="nm" id="nB" contenteditable="true" role="textbox" spellcheck="false" data-ph="Groom" aria-label="Second name"></span></div>
     <div class="when">
       <label><span class="lab">Wedding day</span><input type="date" id="wdate"></label>
       <label><span class="lab">Currency</span><select id="cur"><option>€</option><option>$</option><option>£</option><option>CHF</option><option>AUD</option><option>CAD</option></select></label>
@@ -470,10 +471,10 @@ function vendors(){
 
 function show(anim=true){document.querySelectorAll("[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==tab);tabs();
   ({overview,checklist,guests,seating,budget,vendors})[tab](anim)}
-function full(){$("nA").value=S.a;$("nB").value=S.b;$("wdate").value=S.date||"";$("cur").value=S.cur;$("sample").hidden=!S.sample;last={};$("cd").innerHTML="";countdown();show(true)}
+function full(){$("nA").textContent=S.a;$("nB").textContent=S.b;$("wdate").value=S.date||"";$("cur").value=S.cur;$("sample").hidden=!S.sample;last={};$("cd").innerHTML="";countdown();show(true)}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;show(true)}});
 
-$("nA").addEventListener("input",e=>{S.a=e.target.value;touch()});$("nB").addEventListener("input",e=>{S.b=e.target.value;touch()});
+for(const[id,k] of [["nA","a"],["nB","b"]]){const el=$(id);el.addEventListener("input",()=>{S[k]=el.textContent.replace(/\s+/g," ").trimStart();if(!el.textContent)el.innerHTML="";touch()});el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}});el.addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||{getData:()=>""}).getData("text/plain").replace(/\s+/g," "))})}
 $("wdate").addEventListener("change",e=>{S.date=e.target.value;touch();last={};$("cd").innerHTML="";countdown();show(false);if(S.date)confetti(innerWidth/2,innerHeight/3,120)});
 $("cur").addEventListener("change",e=>{S.cur=e.target.value;save();show(false)});
 
