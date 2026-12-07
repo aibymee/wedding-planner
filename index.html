@@ -68,6 +68,7 @@ button.solid{background:var(--plum);color:var(--bg)}
 <header class="band hero">
   <div class="petals" id="petals" aria-hidden="true"></div>
   <div class="wrap">
+    <a class="howto" href="guide.html">How to use</a>
     <div class="kick">The wedding of</div>
     <div class="names"><span class="nm" id="nA" contenteditable="true" role="textbox" spellcheck="false" data-ph="Bride" aria-label="First name"></span><span class="amp">&amp;</span><span class="nm" id="nB" contenteditable="true" role="textbox" spellcheck="false" data-ph="Groom" aria-label="Second name"></span></div>
     <div class="when">
@@ -196,12 +197,16 @@ button.solid{background:var(--plum);color:var(--bg)}
 .who li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--soft)}
 .who li button{min-height:30px;min-width:28px}
 .hint{font-size:13px;color:var(--gold);min-height:1.4em}
+.magic{background:linear-gradient(110deg,#60524b,#788991 45%,#60524b);background-size:220% 100%;animation:sheen 3.2s linear infinite;border:0;color:#fff}
+@keyframes sheen{to{background-position:-220% 0}}
+.flyer{position:fixed;z-index:60;pointer-events:none;border-radius:99px;padding:0 12px;min-height:36px;display:flex;align-items:center;font-size:14px;background:#788991;color:#fff;box-shadow:0 12px 26px -10px rgba(96,82,75,.65);white-space:nowrap}
+.howto{position:absolute;top:14px;right:max(5vw,16px);font-size:14px;color:var(--plum);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:color-mix(in srgb,var(--card) 70%,transparent);z-index:2}
 @media(max-width:760px){.seat{grid-template-columns:1fr}.pool{position:static}}
 </style>
 <section class="band" data-tab="seating" hidden><div class="wrap">
   <div class="tools"><h2>Seating chart</h2><div class="chips" id="sChips" style="margin:0"></div></div>
   <div class="seat">
-    <div class="card pool"><h3>Waiting for a seat</h3><p class="hint" id="sHint">Tap a guest, then tap a table. Or drag them.</p><div class="gchips" id="pool"></div></div>
+    <div class="card pool"><h3>Waiting for a seat</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px"><button class="solid magic" id="seatAll">✨ Seat everyone</button><button id="clearSeats">Clear seats</button></div><p class="hint" id="sHint">Tap a guest, then tap a table. Or drag them.</p><div class="gchips" id="pool"></div></div>
     <div><div class="tables" id="tables"></div><button class="add" id="addTable" style="margin-top:14px">+ Add a table</button></div>
   </div>
 </div></section>
@@ -268,7 +273,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 </div>
 <div class="wrap"><div id="io"><textarea id="iotext" placeholder="Paste data copied from another device, then press Load"></textarea><button class="solid" id="load" style="margin-top:8px">Load</button></div>
 <p class="msg" id="msg" role="status"></p>
-<p class="credit">Made with love by <span class="script" style="font-size:28px;color:var(--gold)">aibymee</span> · free to use, not for resale</p></div>
+<p class="credit"><a href="guide.html" style="color:var(--gold)">How to use this planner</a> · Made with love by <span class="script" style="font-size:28px;color:var(--gold)">aibymee</span> · free to use, not for resale</p></div>
 </footer>
 
 <script>
@@ -276,7 +281,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const KEY="aibymee-wedding-planner-v1";
+const KEY="aibymee-wedding-planner-v2";
 const motion=!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 const twice=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
 const TODAY=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -305,8 +310,8 @@ function blank(cur){const t=[["Table 1",8],["Table 2",8],["Table 3",8],["Table 4
 function sample(){const S=blank("€");S.sample=true;S.a="Sofia";S.b="Marco";const W=addDays(TODAY(),270);S.date=iso(W);S.total="30000";
   S.tasks=tasksFrom((p,i)=>p===0||(p===1&&i<3)||(p===2&&i===2));
   const T=S.tables;T[0].name="Family";T[1].name="Best friends";T[2].name="Cousins";T[3].name="Colleagues";
-  const G=[["Giulia Rossi","A",0,"yes","",0],["Paolo Rossi","A",0,"yes","",0],["Anna Bianchi","B",2,"yes","Vegetarian",0],["Luca Bianchi","B",0,"yes","",0],["Elena Conti","A",0,"yes","Gluten free",1],["Marco Conti","A",0,"yes","",1],["Chiara Ferri","Both",0,"yes","Vegan",1],["Davide Neri","B",1,"","",-1],["Sara Galli","A",0,"","",-1],["Tommaso Riva","B",0,"no","",-1],["Laura Greco","B",0,"yes","",2],["Matteo Greco","B",0,"yes","",2],["Irene Costa","A",0,"","Dairy free",-1],["Nicola Fabbri","Both",0,"yes","",3],["Marta Villa","Both",0,"yes","",3],["Andrea Leone","B",0,"","",-1]];
-  S.guests=G.map(([name,side,kids,rsvp,diet,t],i)=>({id:uid(),name,side,kids,email:"",phone:"",sent:i<13,rsvp,diet,ty:false,table:t>=0?T[t].id:""}));
+  const G=[["Giulia Rossi","A",0,"yes","",0],["Paolo Rossi","A",0,"yes","",0],["Anna Bianchi","B",2,"yes","Vegetarian",0],["Luca Bianchi","B",0,"yes","",0],["Elena Conti","A",0,"yes","Gluten free",-1],["Marco Conti","A",0,"yes","",-1],["Chiara Ferri","Both",0,"yes","Vegan",-1],["Davide Neri","B",1,"","",-1],["Sara Galli","A",0,"","",-1],["Tommaso Riva","B",0,"no","",-1],["Laura Greco","B",0,"yes","",-1],["Matteo Greco","B",0,"yes","",-1],["Irene Costa","A",0,"","Dairy free",-1],["Nicola Fabbri","Both",0,"yes","",-1],["Marta Villa","Both",0,"yes","",-1],["Andrea Leone","B",0,"","",-1],["Federica Moretti","A",0,"yes","",-1],["Simone Moretti","A",1,"yes","",-1],["Beatrice Ricci","B",0,"yes","Vegetarian",-1],["Lorenzo Ricci","B",0,"yes","",-1],["Alice Marino","Both",0,"yes","",-1],["Pietro Marino","Both",0,"yes","",-1],["Giorgia Fontana","A",0,"","",-1],["Riccardo Serra","B",0,"no","",-1]];
+  S.guests=G.map(([name,side,kids,rsvp,diet,t],i)=>({id:uid(),name,side,kids,email:"",phone:"",sent:i<20,rsvp,diet,ty:false,table:t>=0?T[t].id:""}));
   const B=[[9000,9000,4500,60],[8000,"","",120],[2500,2500,1000,30],[2000,1800,1800,""],[1500,"","",""],[1200,1200,300,14],[1800,1650,1650,""],[400,380,380,""],[600,"","",""],[4000,"","",""]];
   S.budget.forEach((l,i)=>{const[b,a,p,d]=B[i];l.b=String(b);l.a=String(a);l.paid=String(p);l.due=d!==""?iso(addDays(TODAY(),d)):""});
   S.vendors=[["Venue","Villa delle Rose","Booked",9000,4500],["Photographer","Luce Studio","Booked",2500,1000],["Florist","Fiori di Campo","Contacted",1500,""],["Music","Sound Garden","Paid",1200,1200],["Caterer","Gusto Catering","Researching",8000,""],["Cake","Dolce Vita","Contacted",450,""]].map(([type,name,st,cost,dep])=>({id:uid(),type,name,st,cost:String(cost),dep:String(dep),contact:"",phone:"",email:"",web:""}));
@@ -429,16 +434,17 @@ function seating(anim){
   seatChips();
   const pool=S.guests.filter(g=>g.rsvp!=="no"&&!g.table);
   $("pool").innerHTML=pool.length?pool.map(g=>`<button class="gchip ${selG===g.id?"sel":""}" draggable="true" data-sg="${g.id}">${esc(g.name||"Unnamed")}${num(g.kids)?` +${num(g.kids)}`:""}${g.rsvp==="yes"?"":" ?"}</button>`).join(""):`<p class="empty">Everyone has a seat.</p>`;
-  $("tables").innerHTML=S.tables.map((t,ti)=>{const G=S.guests.filter(g=>g.table===t.id&&g.rsvp!=="no");const seats=Math.max(1,Math.min(20,num(t.seats)||1));
+  $("tables").innerHTML=S.tables.map((t,ti)=>tableCard(t,ti,anim)).join("");
+}
+function tableCard(t,ti,anim,from=-1,to=-1){const G=S.guests.filter(g=>g.table===t.id&&g.rsvp!=="no").sort((a,b)=>(a.st||0)-(b.st||0));const seats=Math.max(1,Math.min(20,num(t.seats)||1));
     const occ=[];G.forEach(g=>{for(let k=0;k<people(g);k++)occ.push(k?g.name+" (child)":g.name)});
     const dots=Array.from({length:seats},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/seats,x=110+Math.cos(a)*82,y=110+Math.sin(a)*82,o=occ[i];const ini=o?o.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase():"";
-      return `<g class="${anim&&motion?"pop":""}" style="animation-delay:${ti*.08+i*.03}s"><circle cx="${x}" cy="${y}" r="17" fill="${o?(i%2?"#788991":"#60524b"):"var(--soft)"}" stroke="var(--card)" stroke-width="3"><title>${esc(o||"Free seat")}</title></circle>${o?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff" font-family="Aileron,sans-serif">${esc(ini)}</text>`:""}</g>`}).join("");
+      return `<g data-seat="${i}" class="${(anim&&motion)||(i>=from&&i<to)?"pop":""}" style="animation-delay:${anim?ti*.08+i*.03:0}s"><circle cx="${x}" cy="${y}" r="17" fill="${o?(i%2?"#788991":"#60524b"):"var(--soft)"}" stroke="var(--card)" stroke-width="3"><title>${esc(o||"Free seat")}</title></circle>${o?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff" font-family="Aileron,sans-serif">${esc(ini)}</text>`:""}</g>`}).join("");
     const full=occ.length>=seats,over=occ.length>seats;
     return `<div class="card tbl ${full?"full":""}" data-tb="${t.id}"><div class="nm"><input data-tbn="${t.id}" value="${esc(t.name)}" aria-label="Table name"><input type="number" min="1" max="20" data-tbs="${t.id}" value="${esc(t.seats)}" aria-label="Seats"><button class="del" data-deltb="${t.id}" aria-label="Remove table">×</button></div>
     <svg viewBox="0 0 220 220" data-tb="${t.id}" role="img" aria-label="${esc(t.name)}">${dots}<circle cx="110" cy="110" r="52" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><text x="110" y="106" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="17" fill="var(--plum)">${esc((t.name||"Table").slice(0,14))}</text><text x="110" y="126" text-anchor="middle" font-size="12" fill="${over?"#9a4a3c":"var(--mute)"}">${occ.length} / ${seats}</text></svg>
-    <ul class="who">${G.map(g=>`<li><span>${esc(g.name)}${num(g.kids)?` +${num(g.kids)}`:""}</span><button class="del" data-unseat="${g.id}" aria-label="Unseat">×</button></li>`).join("")}</ul></div>`}).join("");
-}
-const seatAt=(gid,tid,el)=>{const g=S.guests.find(x=>x.id===gid);if(!g)return;g.table=tid;selG=null;touch();seating(false);tabs();const t=S.tables.find(x=>x.id===tid);
+    <ul class="who">${G.map(g=>`<li><span>${esc(g.name)}${num(g.kids)?` +${num(g.kids)}`:""}</span><button class="del" data-unseat="${g.id}" aria-label="Unseat">×</button></li>`).join("")}</ul></div>`}
+const seatAt=(gid,tid,el)=>{const g=S.guests.find(x=>x.id===gid);if(!g)return;g.table=tid;g.st=Date.now();selG=null;touch();seating(false);tabs();const t=S.tables.find(x=>x.id===tid);
   const n=S.guests.filter(x=>x.table===tid&&x.rsvp!=="no").reduce((s,x)=>s+people(x),0);$("sHint").textContent=`${g.name} is at ${t.name}.`;
   if(n===num(t.seats)){const box=document.querySelector(`.tbl[data-tb="${tid}"]`);if(box)burst(box);$("sHint").textContent=`${t.name} is full.`}};
 
@@ -507,6 +513,27 @@ $("tables").addEventListener("dragleave",e=>{const c=e.target.closest(".tbl");if
 $("tables").addEventListener("drop",e=>{const c=e.target.closest(".tbl");if(!c)return;e.preventDefault();c.classList.remove("over");const id=e.dataTransfer.getData("text/plain");if(id)seatAt(id,c.dataset.tb)});
 $("tables").addEventListener("input",e=>{const el=e.target;if(el.dataset.tbn){S.tables.find(t=>t.id===el.dataset.tbn).name=el.value;touch()}});
 $("tables").addEventListener("change",e=>{const el=e.target;if(el.dataset.tbs){S.tables.find(t=>t.id===el.dataset.tbs).seats=String(Math.max(1,Math.min(20,num(el.value)||1)));touch();seating(false)}if(el.dataset.tbn)seating(false)});
+let magicOn=false;
+function plan(){const occ={},cap={};S.tables.forEach(t=>{cap[t.id]=Math.max(1,Math.min(20,num(t.seats)||1));occ[t.id]=S.guests.filter(g=>g.table===t.id&&g.rsvp!=="no").reduce((s,g)=>s+people(g),0)});
+  const q=S.guests.filter(g=>g.rsvp!=="no"&&!g.table).sort((a,b)=>(a.rsvp==="yes"?0:1)-(b.rsvp==="yes"?0:1)),out=[];
+  for(const g of q){const n=people(g),t=S.tables.find(t=>cap[t.id]-occ[t.id]>=n);if(!t)continue;out.push([g,t,occ[t.id],n]);occ[t.id]+=n}return [out,q.length]}
+$("seatAll").onclick=async()=>{if(magicOn)return;const [P,want]=plan();
+  if(!P.length){$("sHint").textContent=want?"No free seats left. Add a table first.":"Everyone already has a seat.";return}
+  magicOn=true;undo=JSON.stringify(S);selG=null;
+  if(!motion||!Element.prototype.animate){P.forEach(([g,t],i)=>{g.table=t.id;g.st=Date.now()+i});touch();seating(false);tabs();magicOn=false;$("sHint").textContent=`${P.length} guests seated.`;return}
+  $("sHint").textContent="Watch this…";let landed=0;
+  P.forEach(([g,t,from,n],i)=>setTimeout(()=>{
+    const chip=document.querySelector(`[data-sg="${g.id}"]`),card=document.querySelector(`.tbl[data-tb="${t.id}"]`);
+    const seat=card&&(card.querySelector(`[data-seat="${from}"] circle`)||card.querySelector("svg"));
+    const a=chip?chip.getBoundingClientRect():{left:innerWidth/2-40,top:innerHeight-60,width:80,height:36},b=seat?seat.getBoundingClientRect():{left:innerWidth/2,top:0,width:0,height:0};
+    const f=document.createElement("div");f.className="flyer";f.textContent=g.name;f.style.left=a.left+"px";f.style.top=a.top+"px";document.body.append(f);if(chip)chip.style.visibility="hidden";
+    const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+    const an=f.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx*.5}px,${dy*.5-90}px) scale(1.12)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.25)`,opacity:.15}],{duration:820,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+    an.onfinish=()=>{f.remove();g.table=t.id;g.st=Date.now()+i;const c=document.querySelector(`.tbl[data-tb="${t.id}"]`);if(c)c.outerHTML=tableCard(t,S.tables.indexOf(t),false,from,from+n);seatChips();
+      const ns=document.querySelector(`.tbl[data-tb="${t.id}"] [data-seat="${from}"] circle`);if(ns){const r=ns.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,14)}
+      if(++landed===P.length){touch();setTimeout(()=>{seating(false);tabs();magicOn=false;confetti(innerWidth/2,innerHeight/3,200);$("sHint").textContent=`✨ ${P.length} guests seated.`;msg("Everyone has a seat.");showUndo()},350)}};
+  },i*210))};
+$("clearSeats").onclick=()=>{if(magicOn)return;undo=JSON.stringify(S);S.guests.forEach(g=>g.table="");touch();seating(true);tabs();$("sHint").textContent="All seats are free again. Try ✨ Seat everyone.";msg("Seats cleared.");showUndo()};
 $("addTable").onclick=()=>{S.tables.push({id:uid(),name:`Table ${S.tables.length+1}`,seats:"8"});touch();seating(false)};
 
 $("bKpi").addEventListener("input",e=>{if(e.target.id==="bTotal"){S.total=e.target.value;touch();softBudget()}});
